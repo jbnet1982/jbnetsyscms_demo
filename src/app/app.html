@@ -1,0 +1,315 @@
+<div class="container-fluid min-vh-100 bg-light">
+  
+  <div class="row py-3 border-bottom bg-white mb-4 shadow-sm align-items-center">
+    <div class="col-auto">
+      <button cButton color="light" class="border rounded-circle" (click)="goDashboard()">
+        <c-icon [content]="icons.cilSpeedometer"></c-icon>
+      </button>
+    </div>
+    <div class="col">
+      <h4 class="mb-0 fw-bold text-dark-emphasis">CMS Panel de Control</h4>
+      <small class="text-secondary ls-1">v3.5.0 - JBNetsys CMS</small>
+    </div>
+    <div class="col-auto d-flex align-items-center gap-3">
+        <a href="javascript:void(0)" class="text-decoration-none fw-bold small"><c-icon [content]="icons.cilExternalLink"></c-icon> Ver Sitio</a>
+        <c-avatar size="md" color="dark" textColor="white">AD</c-avatar>
+    </div>
+  </div>
+
+  <div class="row g-4 px-3 pb-5">
+    
+    <div class="col-md-3 col-xl-2 fade-in-left">
+      <c-card class="border-0 shadow-sm h-100">
+        <div class="card-header bg-white py-3 border-bottom-0"><h6 class="mb-0 fw-bold text-muted small">Menú Principal</h6></div>
+        <div class="card-body p-0">
+          <c-accordion [alwaysOpen]="false" class="accordion-flush">
+            <c-accordion-item *ngFor="let nav of navItems; let i = index" [visible]="i === 0">
+              <ng-template cTemplateId="accordionHeader">
+                 <div class="fw-bold small d-flex align-items-center gap-2">
+                    <c-icon [content]="icons[nav.iconComponent.name]" class="text-primary"></c-icon> {{ nav.name }}
+                 </div>
+              </ng-template>
+              <ng-template cTemplateId="accordionBody">
+                <div class="list-group list-group-flush">
+                  <button *ngFor="let sub of nav.children" 
+                    class="list-group-item list-group-item-action border-0 ps-4 py-2 small d-flex align-items-center"
+                    [class.active-item]="currentView === sub.url"
+                    (click)="selectView(sub.url!, sub.name!)">
+                    <span class="bullet me-2"></span> {{ sub.name }}
+                  </button>
+                </div>
+              </ng-template>
+            </c-accordion-item>
+          </c-accordion>
+        </div>
+      </c-card>
+    </div>
+
+    <div class="col-md-9 col-xl-10">
+      
+      <div class="row g-3 mb-4 fade-in-up" *ngIf="currentView === 'dashboard'">
+         <div class="col-md-4" *ngFor="let stat of cmsStats">
+          <c-card class="border-0 shadow-sm overflow-hidden">
+             <div class="card-body p-4 d-flex justify-content-between align-items-center position-relative">
+                <div class="position-absolute start-0 top-0 bottom-0 border-start border-5" [ngClass]="'border-' + stat.color"></div>
+                <div><h2 class="fw-bold mb-1">{{ stat.value }}</h2><div class="text-uppercase small fw-bold text-muted">{{ stat.label }}</div></div>
+                <div [class]="'bg-' + stat.color + '-subtle p-3 rounded-circle text-' + stat.color"><c-icon [content]="stat.icon" size="xl"></c-icon></div>
+             </div>
+          </c-card>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm min-vh-75">
+        
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0 text-primary">{{ currentTitle }}</h5>
+            
+            <div class="d-flex gap-2">
+               <ng-container *ngIf="currentView === 'posts' || currentView === 'dashboard'">
+                  <div class="input-group input-group-sm">
+                      <span class="input-group-text bg-light border-end-0"><c-icon [content]="icons.cilSearch"></c-icon></span>
+                      <input type="text" class="form-control bg-light border-start-0" placeholder="Buscar...">
+                  </div>
+                  <button cButton color="primary" (click)="openPostModal()"><c-icon [content]="icons.cilPencil" class="me-1"></c-icon> Nuevo Post</button>
+               </ng-container>
+
+               <ng-container *ngIf="currentView === 'analytics'">
+                  <div class="btn-group btn-group-sm">
+                    <input type="radio" class="btn-check" name="datebtn" id="d1" checked><label class="btn btn-outline-secondary" for="d1">7 Días</label>
+                    <input type="radio" class="btn-check" name="datebtn" id="d2"><label class="btn btn-outline-secondary" for="d2">30 Días</label>
+                  </div>
+               </ng-container>
+
+               <div *ngIf="currentView === 'library'"><button cButton color="dark" variant="outline" (click)="openUploadModal()"><c-icon [content]="icons.cilCloudUpload" class="me-1"></c-icon> Subir Archivo</button></div>
+               <div *ngIf="currentView === 'categories'"><button cButton color="primary" (click)="openCategoryModal()"><c-icon [content]="icons.cilPlus" class="me-1"></c-icon> Nueva Categoría</button></div>
+               <div *ngIf="currentView === 'tags'"><button cButton color="dark" (click)="openTagModal()"><c-icon [content]="icons.cilTags" class="me-1"></c-icon> Crear Tag</button></div>
+               <ng-container *ngIf="currentView === 'users'">
+                   <button cButton color="primary" (click)="openUserModal()">
+                       <c-icon [content]="icons.cilUserPlus" class="me-1"></c-icon> Agregar Usuario
+                   </button>
+               </ng-container>
+               <ng-container *ngIf="currentView === 'general-settings'">
+                   <button cButton color="success" class="text-white" (click)="saveSettings()">
+                       <c-icon [content]="icons.cilSave" class="me-1"></c-icon> Guardar Cambios
+                   </button>
+               </ng-container>
+            </div>
+        </div>
+
+        <div class="card-body p-4 bg-light-subtle">
+            
+            <ng-container *ngIf="currentView === 'dashboard' || currentView === 'posts'">
+                 <div class="bg-white rounded shadow-sm fade-in-up">
+                    <table cTable hover class="mb-0 align-middle">
+                        <thead class="bg-light text-secondary small">
+                            <tr><th class="ps-4">Título</th><th>Autor</th><th>Categoría</th><th>Estado</th><th class="text-end pe-4">Fecha</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let post of recentPosts">
+                                <td class="ps-4"><div class="fw-bold">{{ post.title }}</div><div class="small text-muted">{{ post.author }}</div></td>
+                                <td><c-avatar size="sm" color="primary" textColor="white">{{ post.author.charAt(0) }}</c-avatar></td>
+                                <td><c-badge color="light" class="text-dark border">{{ post.category }}</c-badge></td>
+                                <td><c-badge [color]="getStatusColor(post.status)" shape="rounded-pill">{{ post.status }}</c-badge></td>
+                                <td class="text-end pe-4 small">{{ post.date }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                 </div>
+            </ng-container>
+
+            <ng-container *ngIf="currentView === 'analytics'">
+               <div class="fade-in-up">
+                  <div class="row g-3 mb-4">
+                      <div class="col-md-3" *ngFor="let k of analyticsKpi">
+                          <div class="bg-white rounded shadow-sm p-3 border-top border-4" [ngClass]="'border-' + k.color">
+                              <small class="text-uppercase text-muted fw-bold">{{ k.label }}</small>
+                              <div class="d-flex justify-content-between align-items-end mt-2"><h3 class="mb-0 fw-bold">{{ k.val }}</h3><span class="small badge bg-light text-dark border">{{ k.trend }}</span></div>
+                          </div>
+                      </div>
+                  </div>
+                  <div class="row g-4">
+                      <div class="col-md-7">
+                          <div class="bg-white rounded shadow-sm p-4 h-100">
+                              <h6 class="mb-4 d-flex align-items-center"><c-icon [content]="icons.cilChartPie" class="me-2"></c-icon> Tráfico</h6>
+                              <div *ngFor="let source of trafficSources" class="mb-4">
+                                  <div class="d-flex justify-content-between mb-1 small"><span class="fw-bold">{{ source.source }}</span><span>{{source.percent}}%</span></div>
+                                  <c-progress height="10"><c-progress-bar [value]="source.percent" [color]="source.color"></c-progress-bar></c-progress>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-md-5">
+                          <div class="bg-white rounded shadow-sm p-0 h-100 overflow-hidden">
+                              <div class="p-3 bg-light border-bottom"><h6 class="mb-0 fw-bold">Páginas Top</h6></div>
+                              <table cTable small hover class="mb-0">
+                                  <tbody>
+                                      <tr *ngFor="let p of topPages; let idx = index">
+                                          <td class="ps-3 fw-bold text-muted">#{{ idx + 1 }}</td>
+                                          <td><span class="d-block text-truncate text-primary" style="max-width: 150px;">{{ p.path }}</span></td>
+                                          <td class="text-end fw-bold">{{ p.views }}</td>
+                                          <td class="text-center pe-3">
+                                              <c-icon [content]="icons.cilArrowLeft" *ngIf="p.change !== 'flat'"
+                                                      [ngClass]="{'text-success': p.change === 'up', 'text-danger': p.change === 'down'}"
+                                                      [style.transform]="p.change === 'up' ? 'rotate(90deg)' : 'rotate(-90deg)'"></c-icon>
+                                              <span *ngIf="p.change === 'flat'" class="text-muted fw-bold">-</span>
+                                          </td>
+                                      </tr>
+                                  </tbody>
+                              </table>
+                          </div>
+                      </div>
+                  </div>
+               </div>
+            </ng-container>
+
+            <ng-container *ngIf="currentView === 'social'">
+                <div class="fade-in-up bg-white rounded shadow-sm overflow-hidden">
+                    <table cTable hover class="mb-0 align-middle">
+                        <thead class="bg-light"><tr><th class="ps-4">Red Social</th><th>URL</th><th>Seguidores</th><th>Estado</th><th class="text-end pe-4">Acción</th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let net of socialNetworks">
+                                <td class="ps-4 fw-bold"><div class="d-flex align-items-center"><span class="p-2 rounded me-2 text-white" [ngClass]="'bg-' + net.color"><c-icon [content]="icons.cilLink"></c-icon></span>{{ net.name }}</div></td>
+                                <td><a [href]="net.url || '#'" class="text-decoration-none small" *ngIf="net.url">{{ net.url }}</a></td>
+                                <td>{{ net.followers }}</td>
+                                <td><c-badge [color]="net.status === 'Conectado' ? 'success' : 'secondary'" shape="rounded-pill">{{ net.status }}</c-badge></td>
+                                <td class="text-end pe-4"><button cButton color="light" size="sm" class="border" (click)="editSocial(net)">Configurar</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </ng-container>
+
+            <ng-container *ngIf="currentView === 'users'">
+               <div class="bg-white rounded shadow-sm fade-in-up">
+                  <table cTable hover class="mb-0 align-middle">
+                     <thead class="bg-light small text-secondary"><tr><th class="ps-4">Usuario</th><th>Rol</th><th>Estado</th><th class="text-end pe-4">Acciones</th></tr></thead>
+                     <tbody>
+                        <tr *ngFor="let u of users">
+                           <td class="ps-4">
+                              <div class="d-flex align-items-center">
+                                 <c-avatar [color]="u.color" textColor="white" size="md" class="me-3 fw-bold">{{ u.avatar }}</c-avatar>
+                                 <div><div class="fw-bold">{{ u.name }}</div><div class="small text-muted">{{ u.email }}</div></div>
+                              </div>
+                           </td>
+                           <td><c-badge [color]="u.role==='Administrador' ? 'danger' : 'info'" shape="rounded-pill">{{ u.role }}</c-badge></td>
+                           <td><span [class]="u.status==='Activo'?'text-success fw-bold':'text-muted'">{{ u.status }}</span></td>
+                           <td class="text-end pe-4"><button cButton color="light" size="sm" class="me-1 text-primary border"><c-icon [content]="icons.cilPen"></c-icon></button><button cButton color="light" size="sm" class="text-danger border" (click)="deleteUser(u.id)"><c-icon [content]="icons.cilTrash"></c-icon></button></td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </div>
+            </ng-container>
+
+            <ng-container *ngIf="currentView === 'general-settings'">
+               <div class="row fade-in-up justify-content-center">
+                   <div class="col-md-8 bg-white p-4 rounded shadow-sm border-top border-5 border-primary">
+                       <h5 class="mb-3 text-primary"><c-icon [content]="icons.cilSettings" class="me-2"></c-icon> Información Sitio</h5>
+                       <form [formGroup]="settingsForm" cForm>
+                           <div class="mb-3"><label cLabel class="fw-bold">Nombre del Sitio</label><input cFormControl formControlName="siteName"></div>
+                           <div class="mb-3"><label cLabel class="fw-bold">Descripción</label><textarea cFormControl rows="2" formControlName="siteDescription"></textarea></div>
+                           <hr class="my-4">
+                           <h5 class="mb-3 text-primary"><c-icon [content]="icons.cilLockLocked" class="me-2"></c-icon> Admin</h5>
+                           <div class="row">
+                               <div class="col-md-6 mb-3"><label cLabel>Email</label><input cFormControl formControlName="adminEmail"></div>
+                               <div class="col-md-3 mb-3"><label cLabel>Idioma</label><select cSelect formControlName="language"><option value="es">ES</option><option value="en">EN</option></select></div>
+                               <div class="col-md-3 mb-3"><label cLabel>Items/Pag</label><input cFormControl type="number" formControlName="postsPerPage"></div>
+                           </div>
+                           <div class="alert alert-warning mt-3"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" formControlName="maintenanceMode" id="mc"><label class="form-check-label fw-bold" for="mc">Modo Mantenimiento</label></div></div>
+                       </form>
+                   </div>
+               </div>
+            </ng-container>
+
+            <ng-container *ngIf="currentView === 'categories'">
+               <div class="bg-white rounded shadow-sm fade-in-up p-3">
+                 <table cTable hover class="mb-0">
+                     <thead class="bg-light"><tr><th class="ps-4">Nombre</th><th>Slug</th><th>Posts</th><th class="text-end">Acciones</th></tr></thead>
+                     <tbody>
+                         <tr *ngFor="let c of categories"><td class="ps-4 fw-bold text-primary">{{c.name}}</td><td>{{c.slug}}</td><td>{{c.count}}</td><td class="text-end"><button cButton color="transparent" class="text-danger" (click)="deleteCategory(c.id)"><c-icon [content]="icons.cilTrash"></c-icon></button></td></tr>
+                     </tbody>
+                 </table>
+               </div>
+            </ng-container>
+
+            <ng-container *ngIf="currentView === 'tags'">
+              <div class="bg-white rounded shadow-sm p-4 fade-in-up">
+                  <h6 class="mb-3">Tags Activos</h6>
+                  <span *ngFor="let t of tags" class="badge bg-light border text-dark py-2 px-3 m-1">#{{t.name}} <span class="ms-1 text-danger cursor-pointer" (click)="deleteTag(t.id)">x</span></span>
+              </div>
+            </ng-container>
+
+            <ng-container *ngIf="currentView === 'library'">
+               <div class="row g-3 fade-in-up">
+                   <div class="col-md-3" *ngFor="let f of mediaFiles"><c-card class="h-100 border text-center"><div class="card-body bg-light py-5"><c-icon [content]="icons.cilImage" size="4xl" class="opacity-50"></c-icon></div><div class="card-footer bg-white text-start fw-bold small">{{f.name}}</div></c-card></div>
+               </div>
+            </ng-container>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<c-modal [visible]="showModalPost" (visibleChange)="handlePostModal($event)" size="lg" backdrop="static">
+  <c-modal-header><h5 cModalTitle>Post</h5><button (click)="handlePostModal(false)" cButtonClose></button></c-modal-header>
+  <c-modal-body>
+    <form [formGroup]="postForm" cForm>
+        <label>Título</label><input cFormControl formControlName="title" class="mb-2">
+        <div class="row"><div class="col"><label>Categoría</label><select cSelect formControlName="category"><option>Tecnología</option><option>Marketing</option></select></div><div class="col"><label>Estado</label><select cSelect formControlName="status"><option>Borrador</option><option>Publicado</option></select></div></div>
+    </form>
+  </c-modal-body>
+  <c-modal-footer><button cButton color="light" (click)="handlePostModal(false)">Cerrar</button><button cButton color="primary" (click)="savePost()">Guardar</button></c-modal-footer>
+</c-modal>
+
+<c-modal [visible]="showModalCategory" (visibleChange)="handleCategoryModal($event)" backdrop="static">
+  <c-modal-header><h5 cModalTitle>Categoría</h5><button (click)="handleCategoryModal(false)" cButtonClose></button></c-modal-header>
+  <c-modal-body><form [formGroup]="categoryForm"><label>Nombre</label><input cFormControl formControlName="name"></form></c-modal-body>
+  <c-modal-footer><button cButton (click)="saveCategory()">Guardar</button></c-modal-footer>
+</c-modal>
+
+<c-modal [visible]="showModalTag" (visibleChange)="handleTagModal($event)" size="sm" backdrop="static">
+  <c-modal-header><h5>Tag</h5><button (click)="handleTagModal(false)" cButtonClose></button></c-modal-header>
+  <c-modal-body><form [formGroup]="tagForm"><label>Etiqueta</label><input cFormControl formControlName="name"></form></c-modal-body>
+  <c-modal-footer><button cButton color="dark" class="w-100" (click)="saveTag()">Añadir</button></c-modal-footer>
+</c-modal>
+
+<c-modal [visible]="showModalUpload" (visibleChange)="handleUploadModal($event)" backdrop="static">
+  <c-modal-header><h5>Carga de Archivos</h5><button (click)="handleUploadModal(false)" cButtonClose></button></c-modal-header>
+  <c-modal-body class="text-center py-4">
+    <div *ngIf="!isUploading">
+        <div class="border-dashed p-4 bg-light border rounded position-relative">
+            <input type="file" (change)="onFileSelected($event)" style="opacity:0; position:absolute; top:0; left:0; w:100%; h:100%">
+            <c-icon [content]="icons.cilCloudUpload" size="4xl" class="text-secondary"></c-icon><p>Click para seleccionar</p>
+        </div>
+        <div *ngIf="selectedFile" class="mt-2">{{ fileName }}</div>
+    </div>
+    <div *ngIf="isUploading"><c-progress><c-progress-bar [value]="uploadProgress" animated="true">{{uploadProgress}}%</c-progress-bar></c-progress></div>
+  </c-modal-body>
+  <c-modal-footer><button cButton (click)="executeUpload()" [disabled]="!selectedFile || isUploading">Subir</button></c-modal-footer>
+</c-modal>
+
+<c-modal [visible]="showModalSocial" (visibleChange)="handleSocialModal($event)" backdrop="static">
+  <c-modal-header><h5>Configurar Red</h5><button (click)="handleSocialModal(false)" cButtonClose></button></c-modal-header>
+  <c-modal-body>
+      <form [formGroup]="socialForm" cForm>
+          <div class="mb-3"><label>Red</label><input cFormControl formControlName="name" readonly></div>
+          <div class="mb-3"><label>URL</label><input cFormControl formControlName="url"></div>
+          <div class="form-check form-switch"><input class="form-check-input" type="checkbox" formControlName="status" id="soc"><label class="form-check-label" for="soc">Conectado</label></div>
+      </form>
+  </c-modal-body>
+  <c-modal-footer><button cButton color="primary" (click)="saveSocial()">Guardar</button></c-modal-footer>
+</c-modal>
+
+<c-modal [visible]="showModalUser" (visibleChange)="handleUserModal($event)" backdrop="static">
+  <c-modal-header><h5>Crear Usuario</h5><button (click)="handleUserModal(false)" cButtonClose></button></c-modal-header>
+  <c-modal-body>
+    <form [formGroup]="userForm" cForm>
+        <div class="mb-3"><label>Nombre</label><input cFormControl formControlName="name"></div>
+        <div class="mb-3"><label>Email</label><input cFormControl formControlName="email"></div>
+        <div class="row">
+            <div class="col"><label>Rol</label><select cSelect formControlName="role"><option>Administrador</option><option>Editor</option><option>Autor</option></select></div>
+            <div class="col"><label>Estado</label><select cSelect formControlName="status"><option>Activo</option><option>Inactivo</option></select></div>
+        </div>
+    </form>
+  </c-modal-body>
+  <c-modal-footer><button cButton color="dark" (click)="saveUser()">Crear</button></c-modal-footer>
+</c-modal>

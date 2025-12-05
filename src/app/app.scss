@@ -1,0 +1,46 @@
+.fade-in-up {
+    animation: fadeInUp 0.4s ease-out forwards;
+}
+  
+.fade-in-left {
+    animation: fadeInLeft 0.4s ease-out forwards;
+}
+  
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInLeft {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.min-vh-75 { min-height: 75vh; }
+.ls-1 { letter-spacing: 1px; }
+
+.list-group-item.active-item {
+    background-color: #ebf5ff;
+    color: #2b6cb0;
+    font-weight: 600;
+    border-right: 3px solid #3182ce;
+}
+
+.bullet {
+    height: 4px;
+    width: 4px;
+    background-color: #cbd5e0;
+    border-radius: 50%;
+    display: inline-block;
+}
+.active-item .bullet {
+    background-color: #2b6cb0;
+}
+
+.actions-hover {
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+tr:hover .actions-hover {
+    opacity: 1;
+}
